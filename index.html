@@ -1,3 +1,136 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lelelilo Borrow</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;gap:12px;text-align:center;background:#14110e;color:#efe6d6;font:18px system-ui,sans-serif}p{margin:0;opacity:.7}</style></head>
-<body><h1>Lelelilo Borrow</h1><p>Take the bounce. Leave the rest.</p><p>Still being sewn. Coming soon.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a2130">
+<meta name="description" content="Lelelilo Borrow: Take the bounce. Leave the rest.">
+<meta name="author" content="lelelilo.com">
+<title>Lelelilo Borrow</title>
+<meta property="og:title" content="Lelelilo Borrow">
+<meta property="og:description" content="Take the bounce. Leave the rest.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="game-orientation" content="landscape">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Borrow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --night: #2a2130; --cream: #f6e9cf; --mustard: #e3a92f; --faint: #b7a6a0; --red: #e0705c; }
+  html, body { margin: 0; height: 100%; background: var(--night); color: var(--cream); overflow: hidden; overscroll-behavior: none; }
+  body { font: 500 16px ui-rounded, 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: none; }
+  canvas#lelelilo { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; outline: none; }
+  #safe { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; box-sizing: border-box;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse 70% 80% at 50% 44%, #4b3644 0%, #342836 52%, var(--night) 100%); text-align: center; transition: opacity .6s ease; z-index: 2; }
+  .screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+  .screen.hidden { display: none; }
+  h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); font-weight: 700; letter-spacing: .02em; }
+  p { margin: 0; max-width: 32em; line-height: 1.5; color: var(--faint); user-select: text; -webkit-user-select: text; }
+  .patch { width: min(190px, 40vmin); height: auto; overflow: visible; }
+  .status { font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--faint); min-height: 1.3em; }
+  .browsers { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 30em; }
+  .browsers a { color: var(--night); background: var(--mustard); text-decoration: none; padding: 14px 18px; border-radius: 14px; font-weight: 700; }
+  .err { font: 500 13px ui-monospace, monospace; color: var(--red); white-space: pre-wrap; max-width: min(90vw, 900px); max-height: 34vh; overflow: auto; text-align: left; padding: 12px 14px; border: 1.5px dashed var(--red); border-radius: 8px; user-select: text; -webkit-user-select: text; }
+  #fullscreen-note { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; padding: 12px 18px;
+    border-radius: 999px; background: rgb(0 0 0 / .72); color: #fff; font-size: 14px; white-space: nowrap; }
+  .studio { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 14px 16px;
+    font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--faint); text-decoration: none; }
+  .studio span { color: var(--mustard); }
+  @media (prefers-reduced-motion: reduce) { .screen, .screen.gone { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="lelelilo" tabindex="0" aria-label="Lelelilo Borrow"></canvas>
+<div id="safe"></div>
+<div class="screen" id="loading" role="status" aria-live="polite">
+  <svg class="patch" viewBox="0 0 200 200" aria-hidden="true">
+    <defs><mask id="sewn"><rect id="bar" x="22" y="22" width="156" height="156" rx="34" fill="none" stroke="#fff" stroke-width="16" pathLength="100" stroke-dasharray="0 100"/></mask></defs>
+    <rect x="10" y="10" width="180" height="180" rx="44" fill="#e3a92f"/>
+    <rect x="10" y="10" width="180" height="180" rx="44" fill="none" stroke="#c78a1c" stroke-width="5"/>
+    <rect x="22" y="22" width="156" height="156" rx="34" fill="none" stroke="#f6e9cf" stroke-width="7" stroke-linecap="round" stroke-dasharray="13 12" mask="url(#sewn)"/>
+    <circle cx="100" cy="100" r="33" fill="#7d4526"/><circle cx="100" cy="100" r="25" fill="#94552f"/>
+    <g fill="#3c1f14"><circle cx="91" cy="91" r="4.6"/><circle cx="109" cy="91" r="4.6"/><circle cx="91" cy="109" r="4.6"/><circle cx="109" cy="109" r="4.6"/></g>
+  </svg>
+  <div class="status" id="status">Sewing it together</div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-borrow" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="unsupported">
+  <h1>This browser can't open the game</h1>
+  <p>Lelelilo Borrow needs <b>WebGPU</b>. It plays in Chrome 121 or later on Android, and in Safari 26 or later on an iPhone.</p>
+  <div class="browsers">
+    <a href="https://www.google.com/chrome/" rel="noopener">Chrome</a>
+    <a href="https://www.apple.com/safari/" rel="noopener">Safari 26</a>
+  </div>
+  <p id="why" style="font-size:13px"></p>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-borrow" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="failed">
+  <h1>The game could not start</h1>
+  <p>Something went wrong while starting the game. Starting it again usually helps.</p>
+  <div class="browsers"><a href="." id="again">Try again</a></div>
+  <div class="err" id="errtext"></div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-borrow" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<script type="module" src="mobile.js?v=45b7972"></script>
+<script type="module">
+  const BUILD = '45b7972', SIZES = [1059959, 6809683, 2713502];
+  window.__lelelilo_build = BUILD;
+  const $ = id => document.getElementById(id);
+  const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
+  const setProgress = k => $('bar').setAttribute('stroke-dasharray', `${Math.max(0, Math.min(1, k)) * 100} 100`);
+  const fail = e => { console.error(e); $('errtext').textContent = String(e && e.message || e); show('failed'); };
+  $('again').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+  window.__lelelilo_insets = () => { const s = getComputedStyle($('safe')); return [s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom].map(parseFloat); };
+  async function hasWebGPU() {
+    if (!navigator.gpu) return 'This browser has no WebGPU.';
+    try { const a = await navigator.gpu.requestAdapter(); return a ? null : 'WebGPU is present but found no usable graphics adapter.'; }
+    catch (e) { return 'WebGPU could not start: ' + e.message; }
+  }
+  const got = [0, 0];
+  async function bytes(url, i) {
+    for (let again = 0; ; again++) {
+      try {
+        const res = await fetch(`${url}?v=${BUILD}`);
+        if (!res.ok) throw new Error(`Could not download the game (${res.status})`);
+        const reader = res.body.getReader(), parts = [];
+        if (i !== undefined) got[i] = 0;
+        for (;;) {
+          const { done, value } = await reader.read(); if (done) break;
+          parts.push(value);
+          if (i !== undefined) { got[i] += value.length; setProgress((got[0] + got[1]) / (SIZES[0] + SIZES[1]) * 0.94); }
+        }
+        return new Uint8Array(await new Blob(parts).arrayBuffer());
+      } catch (e) {
+        if (again >= 3) throw e;
+        await new Promise(r => setTimeout(r, 700 * (again + 1)));
+      }
+    }
+  }
+  (async () => {
+    const why = await hasWebGPU();
+    if (why) { $('why').textContent = why; show('unsupported'); return; }
+    try {
+      addEventListener('lelelilo-error', e => fail(e.detail));
+      addEventListener('lelelilo-ready', () => {
+        setProgress(1);
+        setTimeout(() => $('loading').classList.add('gone'), 160);
+        $('lelelilo').focus();
+      }, { once: true });
+      const [game, module, first] = await Promise.all([import(`./pkg/borrow.js?v=${BUILD}`), bytes('./pkg/borrow_bg.wasm', 0), bytes('./first.pak', 1)]);
+      window.__lelelilo_packs = [first];
+      $('status').textContent = 'Threading the needle';
+      await game.default({ module_or_path: new Response(module, { headers: { 'Content-Type': 'application/wasm' } }) });
+      const rest = async () => { try { game.more(await bytes('./rest.pak')); } catch (e) { setTimeout(rest, 5000); } };
+      rest();
+    } catch (e) { fail(e); }
+  })();
+</script>
+</body>
+</html>
